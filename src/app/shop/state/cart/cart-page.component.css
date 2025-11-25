@@ -1,0 +1,37 @@
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hover\:bg-gray-50:hover {
+  animation: slideIn 0.3s ease;
+}
+
+/* Scroll smooth pour le sticky */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Amélioration des inputs */
+input:focus {
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+/* Bouton désactivé */
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* Transitions fluides */
+* {
+  transition-property: background-color, border-color, color, fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}

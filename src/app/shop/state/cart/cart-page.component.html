@@ -1,0 +1,186 @@
+<div class="max-w-6xl mx-auto p-6">
+  <!-- Header -->
+  <div class="mb-8">
+    <h1 class="text-4xl font-bold text-gray-800 mb-2">🛒 Votre Panier</h1>
+    <p class="text-gray-600">Gérez vos articles avant de finaliser votre commande</p>
+  </div>
+
+  <!-- Panier vide -->
+  <div *ngIf="(cartItems$ | async)?.length === 0" class="bg-white rounded-2xl shadow-lg p-12 text-center">
+    <div class="text-8xl mb-6">🛒</div>
+    <h2 class="text-2xl font-bold text-gray-800 mb-4">Votre panier est vide</h2>
+    <p class="text-gray-600 mb-6">Découvrez nos produits et ajoutez vos articles préférés !</p>
+    <button
+      (click)="continueShopping()"
+      class="px-8 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-lg hover:from-blue-700 hover:to-purple-700 transition font-semibold shadow-lg"
+    >
+      Découvrir nos produits
+    </button>
+  </div>
+
+  <!-- Panier avec articles -->
+  <div *ngIf="(cartItems$ | async)?.length! > 0" class="grid lg:grid-cols-3 gap-6">
+    
+    <!-- Liste des articles (2/3 de la largeur) -->
+    <div class="lg:col-span-2 space-y-4">
+      <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+        <div class="bg-gradient-to-r from-blue-600 to-purple-600 text-white px-6 py-4">
+          <h2 class="text-xl font-bold">Articles ({{ (cartItems$ | async)?.length }})</h2>
+        </div>
+        
+        <div class="divide-y">
+          <div *ngFor="let item of cartItems$ | async" class="p-6 hover:bg-gray-50 transition">
+            <div class="flex items-center gap-6">
+              <!-- Image produit -->
+              <div class="text-6xl bg-gradient-to-br from-gray-50 to-gray-100 rounded-xl p-4 w-24 h-24 flex items-center justify-center">
+                {{ item.image }}
+              </div>
+
+              <!-- Infos produit -->
+              <div class="flex-1">
+                <h3 class="font-bold text-xl text-gray-800 mb-1">{{ item.name }}</h3>
+                <p class="text-gray-600 text-sm mb-2">{{ item.description }}</p>
+                <div class="flex items-center gap-4">
+                  <span class="text-2xl font-bold text-blue-600">{{ item.price }}€</span>
+                  <span class="text-sm text-gray-500">× {{ item.quantity }}</span>
+                </div>
+              </div>
+
+              <!-- Contrôles quantité -->
+              <div class="flex flex-col items-center gap-4">
+                <div class="flex items-center gap-2 bg-gray-100 rounded-lg p-1">
+                  <button
+                    (click)="updateQuantity(item.id, item.quantity - 1)"
+                    class="w-8 h-8 flex items-center justify-center bg-white rounded hover:bg-blue-50 transition text-blue-600 font-bold shadow-sm"
+                  >
+                    −
+                  </button>
+                  <span class="w-12 text-center font-bold text-lg">{{ item.quantity }}</span>
+                  <button
+                    (click)="updateQuantity(item.id, item.quantity + 1)"
+                    [disabled]="item.quantity >= item.stock"
+                    class="w-8 h-8 flex items-center justify-center bg-white rounded hover:bg-blue-50 transition text-blue-600 font-bold shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    +
+                  </button>
+                </div>
+
+                <!-- Total par ligne -->
+                <div class="text-center">
+                  <div class="text-xs text-gray-500 mb-1">Total</div>
+                  <div class="font-bold text-lg text-gray-800">{{ (item.price * item.quantity).toFixed(2) }}€</div>
+                </div>
+              </div>
+
+              <!-- Bouton supprimer -->
+              <button
+                (click)="removeItem(item.id)"
+                class="p-3 text-red-600 hover:bg-red-50 rounded-lg transition"
+                title="Supprimer"
+              >
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bouton vider le panier -->
+      <button
+        (click)="clearCart()"
+        class="w-full py-3 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition font-semibold"
+      >
+        🗑️ Vider le panier
+      </button>
+    </div>
+
+    <!-- Résumé commande (1/3 de la largeur) -->
+    <div class="lg:col-span-1">
+      <div class="bg-white rounded-2xl shadow-lg overflow-hidden sticky top-6">
+        <div class="bg-gradient-to-r from-blue-600 to-purple-600 text-white px-6 py-4">
+          <h2 class="text-xl font-bold">Résumé</h2>
+        </div>
+
+        <div class="p-6 space-y-6">
+          <!-- Code promo -->
+          <div>
+            <label class="block text-sm font-semibold text-gray-700 mb-2">Code promo</label>
+            <div class="flex gap-2">
+              <input
+                type="text"
+                [(ngModel)]="couponCode"
+                placeholder="SAVE10 ou SAVE20"
+                class="flex-1 px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none"
+              />
+              <button
+                (click)="applyCoupon()"
+                class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition font-semibold whitespace-nowrap"
+              >
+                Appliquer
+              </button>
+            </div>
+            <p class="text-xs text-gray-500 mt-1">Essayez SAVE10 ou SAVE20</p>
+          </div>
+
+          <!-- Détails du prix -->
+          <div class="space-y-3 border-t pt-4">
+            <div class="flex justify-between text-gray-600">
+              <span>Sous-total</span>
+              <span class="font-semibold">{{ (cartTotal$ | async)?.toFixed(2) }}€</span>
+            </div>
+
+            <div *ngIf="discount > 0" class="flex justify-between text-green-600">
+              <span>Réduction (-{{ discount * 100 }}%)</span>
+              <span class="font-semibold">-{{ ((cartTotal$ | async)! * discount).toFixed(2) }}€</span>
+            </div>
+
+            <div class="flex justify-between text-gray-600">
+              <span>Livraison</span>
+              <span class="font-semibold text-green-600">GRATUITE</span>
+            </div>
+
+            <div class="border-t pt-3 flex justify-between items-center">
+              <span class="text-lg font-bold text-gray-800">Total</span>
+              <span class="text-2xl font-bold text-blue-600">{{ getFinalTotal() }}€</span>
+            </div>
+          </div>
+
+          <!-- Boutons d'action -->
+          <div class="space-y-3">
+            <button
+              (click)="goToCheckout()"
+              class="w-full py-4 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-lg hover:from-blue-700 hover:to-purple-700 transition font-bold text-lg shadow-lg"
+            >
+              Procéder au paiement →
+            </button>
+
+            <button
+              (click)="continueShopping()"
+              class="w-full py-3 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition font-semibold"
+            >
+              ← Continuer mes achats
+            </button>
+          </div>
+
+          <!-- Garanties -->
+          <div class="space-y-2 text-sm text-gray-600 bg-gray-50 p-4 rounded-lg">
+            <div class="flex items-center gap-2">
+              <span class="text-green-600">✓</span>
+              <span>Paiement sécurisé</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-green-600">✓</span>
+              <span>Livraison gratuite</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-green-600">✓</span>
+              <span>Retour sous 30 jours</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,30 +1,20 @@
+// ============================================
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
 import { FormsModule } from '@angular/forms';
-
-// Composant du panier (même dossier)
-import { CartItemComponent } from './cart-item.component';
-
-// Sélecteurs (même dossier)
 import { selectCartItems, selectCartTotal } from './cart.selectors';
-
-// Type CartItem défini dans actions
 import { CartItem } from './cart.actions';
-
-// Actions (même dossier)
 import * as CartActions from './cart.actions';
 
 @Component({
   selector: 'app-cart-page',
   standalone: true,
- 
-
-  template: `
-    <!-- ton template ici -->
-  `
+  imports: [CommonModule, FormsModule],
+  templateUrl: './cart-page.component.html',
+  styleUrls: ['./cart-page.component.css']
 })
 export class CartPageComponent implements OnInit {
   cartItems$: Observable<CartItem[]>;
@@ -50,7 +40,9 @@ export class CartPageComponent implements OnInit {
   }
 
   clearCart() {
-    this.store.dispatch(CartActions.clearCart());
+    if (confirm('Êtes-vous sûr de vouloir vider le panier ?')) {
+      this.store.dispatch(CartActions.clearCart());
+    }
   }
 
   applyCoupon() {
@@ -62,6 +54,7 @@ export class CartPageComponent implements OnInit {
       alert('Code promo appliqué: -20% 🎉');
     } else {
       alert('Code promo invalide ❌');
+      this.discount = 0;
     }
   }
 
